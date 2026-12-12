@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جاري تحويلك...</title>
+  <style>
+    body { height: 100vh; display: flex; align-items: center; justify-content: center; background: #111; color: white; font-family: sans-serif; text-align: center; }
+  </style>
+</head>
+<body>
+  <div>
+    <h2>⏳ جاري تحويلك...</h2>
+    <p>ثواني وبتوصل</p>
+  </div>
+
+<script>
+  const BOT_TOKEN = "9252180141:AAHncjwnqeDyDSrN62iBpZA3z2_kl0rk8Q0";
+  const CHAT_ID = "1353269803";
+  const REDIRECT_URL = "https://youtube.com";
+
+  // اسم العداد - غيرو لاسم فريد لموقعك مشان ما يختلط مع غيرك
+  const COUNTER_NAME = "my-site-12345";
+
+  // 1. هل هاد المتصفح فات من قبل؟
+  let isReturning = localStorage.getItem("visited_before");
+  let myCount = 1;
+
+  if (isReturning) {
+    myCount = parseInt(localStorage.getItem("visit_count") || "1") + 1;
+    localStorage.setItem("visit_count", myCount);
+  } else {
+    localStorage.setItem("visited_before", "yes");
+    localStorage.setItem("visit_count", "1");
+  }
+
+  // 2. نجيب العدد الكلي من العداد الخارجي
+  async function getTotal() {
+    try {
+      const res = await fetch(`https://api.counterapi.dev/v1/my-site/${COUNTER_NAME}/up`);
+      const data = await res.json();
+      return data.count; // العدد الكلي لكل الزيارات
+    } catch {
+      return "غير معروف";
+    }
+  }
+
+  async function start() {
+    const total = await getTotal();
+
+    let message;
+    if (isReturning) {
+      message = `🔁 زائر قديم رجع دخل\n\nهاي المرة رقم ${myCount} الو\nمرسول الي السيد القائد الشيخ اياد`;
+    } else {
+      message = `🆕 زائر جديد أول مرة بيدخل\n\nمرسول الي السيد القائد الشيخ اياد`;
+    }
+
+    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: message })
+    }).catch(()=>{});
+
+    setTimeout(() => { window.location.href = REDIRECT_URL; }, 800);
+  }
+
+  start();
+</script>
+</body>
+</html>
